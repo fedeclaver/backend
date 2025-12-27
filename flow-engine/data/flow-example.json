@@ -1,0 +1,655 @@
+{
+  "id": "flow_pizza_order_example",
+  "name": "Pedido de Pizza - Ejemplo Completo",
+  "version": "1.0.0",
+  "description": "Flujo de ejemplo que demuestra todos los tipos de nodos de FlowEngine",
+  "startNodeId": "node_welcome",
+  "nodes": [
+    {
+      "id": "node_welcome",
+      "type": "linktree",
+      "name": "Bienvenida",
+      "config": {
+        "title": "¡Bienvenido a Pizzería Don Luigi!",
+        "description": "Selecciona una opción para comenzar",
+        "displayStyle": "buttons",
+        "options": [
+          {
+            "id": "opt_order",
+            "label": "Hacer un pedido",
+            "icon": "🍕",
+            "targetEdgeId": "edge_to_select_pizza"
+          },
+          {
+            "id": "opt_track",
+            "label": "Rastrear mi pedido",
+            "icon": "📦",
+            "targetEdgeId": "edge_to_track_order"
+          }
+        ]
+      },
+      "metadata": {
+        "position": { "x": 100, "y": 100 },
+        "color": "#4CAF50"
+      }
+    },
+    {
+      "id": "node_select_pizza",
+      "type": "chatbot",
+      "name": "Seleccionar Pizza",
+      "config": {
+        "message": "¿Qué pizza deseas ordenar?",
+        "responseType": "single_choice",
+        "options": [
+          {
+            "id": "pizza_margherita",
+            "label": "Margherita - $1200",
+            "value": {
+              "productId": "prod_001",
+              "name": "Margherita",
+              "price": 1200
+            }
+          },
+          {
+            "id": "pizza_napolitana",
+            "label": "Napolitana - $1400",
+            "value": {
+              "productId": "prod_002",
+              "name": "Napolitana",
+              "price": 1400
+            }
+          },
+          {
+            "id": "pizza_calabresa",
+            "label": "Calabresa - $1600",
+            "value": {
+              "productId": "prod_003",
+              "name": "Calabresa",
+              "price": 1600
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "position": { "x": 100, "y": 250 }
+      }
+    },
+    {
+      "id": "node_quantity",
+      "type": "chatbot",
+      "name": "Cantidad",
+      "config": {
+        "message": "¿Cuántas unidades deseas?",
+        "responseType": "single_choice",
+        "options": [
+          { "id": "qty_1", "label": "1", "value": 1 },
+          { "id": "qty_2", "label": "2", "value": 2 },
+          { "id": "qty_3", "label": "3", "value": 3 }
+        ],
+        "allowCustomInput": true,
+        "validation": {
+          "pattern": "^[1-9][0-9]*$",
+          "minLength": 1,
+          "maxLength": 2
+        }
+      },
+      "metadata": {
+        "position": { "x": 100, "y": 400 }
+      }
+    },
+    {
+      "id": "node_customer_form",
+      "type": "form",
+      "name": "Datos del Cliente",
+      "config": {
+        "title": "Completa tus datos para continuar",
+        "submitLabel": "Continuar",
+        "fields": [
+          {
+            "id": "field_name",
+            "label": "Nombre completo",
+            "type": "text",
+            "required": true,
+            "validation": {
+              "minLength": 3,
+              "maxLength": 100,
+              "pattern": "^[a-zA-ZáéíóúÁÉÍÓÚñÑ\\s]+$"
+            }
+          },
+          {
+            "id": "field_email",
+            "label": "Email",
+            "type": "email",
+            "required": true
+          },
+          {
+            "id": "field_phone",
+            "label": "Teléfono",
+            "type": "phone",
+            "required": true,
+            "placeholder": "+54 9 11 1234-5678",
+            "validation": {
+              "pattern": "^\\+?[0-9\\s-]{10,}$"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "position": { "x": 100, "y": 550 }
+      }
+    },
+    {
+      "id": "node_delivery_method",
+      "type": "chatbot",
+      "name": "Método de Entrega",
+      "config": {
+        "message": "¿Cómo deseas recibir tu pedido?",
+        "responseType": "single_choice",
+        "options": [
+          {
+            "id": "delivery",
+            "label": "Delivery a domicilio",
+            "value": "delivery",
+            "targetEdgeId": "edge_to_address_form"
+          },
+          {
+            "id": "pickup",
+            "label": "Retiro en local",
+            "value": "pickup",
+            "targetEdgeId": "edge_to_calculate_total"
+          }
+        ]
+      },
+      "metadata": {
+        "position": { "x": 100, "y": 700 }
+      }
+    },
+    {
+      "id": "node_address_form",
+      "type": "form",
+      "name": "Dirección de Entrega",
+      "config": {
+        "title": "¿Dónde te lo llevamos?",
+        "submitLabel": "Confirmar dirección",
+        "fields": [
+          {
+            "id": "field_street",
+            "label": "Calle y número",
+            "type": "text",
+            "required": true,
+            "placeholder": "Av. Corrientes 1234"
+          },
+          {
+            "id": "field_floor",
+            "label": "Piso / Depto (opcional)",
+            "type": "text",
+            "required": false
+          },
+          {
+            "id": "field_neighborhood",
+            "label": "Barrio",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "field_postal_code",
+            "label": "Código Postal",
+            "type": "text",
+            "required": true,
+            "validation": {
+              "pattern": "^[0-9]{4}$"
+            }
+          },
+          {
+            "id": "field_notes",
+            "label": "Indicaciones adicionales",
+            "type": "textarea",
+            "required": false,
+            "placeholder": "Ej: Casa con portón verde"
+          }
+        ]
+      },
+      "metadata": {
+        "position": { "x": 300, "y": 850 }
+      }
+    },
+    {
+      "id": "node_calculate_total",
+      "type": "action",
+      "name": "Calcular Total",
+      "config": {
+        "actionType": "calculate_order_total",
+        "params": {
+          "productPrice": "{{context.selectedProduct.price}}",
+          "quantity": "{{context.quantity}}",
+          "deliveryMethod": "{{context.deliveryMethod}}",
+          "postalCode": "{{context.field_postal_code}}"
+        },
+        "onSuccess": "edge_to_validate_amount",
+        "onError": "edge_to_error",
+        "retryPolicy": {
+          "maxRetries": 3,
+          "backoff": "exponential"
+        }
+      },
+      "metadata": {
+        "position": { "x": 100, "y": 1000 }
+      }
+    },
+    {
+      "id": "node_validate_amount",
+      "type": "decision",
+      "name": "Validar Monto",
+      "config": {
+        "evaluationMode": "first_match",
+        "conditions": [
+          {
+            "id": "high_value",
+            "expression": "{{context.total}} > 10000",
+            "targetEdgeId": "edge_to_manual_review",
+            "description": "Pedidos > $10.000 requieren revisión manual"
+          }
+        ],
+        "defaultEdgeId": "edge_to_create_order"
+      },
+      "metadata": {
+        "position": { "x": 100, "y": 1150 }
+      }
+    },
+    {
+      "id": "node_manual_review",
+      "type": "human",
+      "name": "Revisión Manual",
+      "config": {
+        "assignToGroup": "fraud_team",
+        "priority": "high",
+        "title": "Pedido de alto valor requiere aprobación",
+        "description": "Revisar datos del cliente antes de procesar",
+        "sla": {
+          "responseTime": 1800,
+          "escalateToGroup": "supervisors"
+        },
+        "allowedActions": [
+          {
+            "id": "approve",
+            "label": "Aprobar pedido",
+            "type": "approve",
+            "targetEdgeId": "edge_to_create_order",
+            "requireComment": false
+          },
+          {
+            "id": "reject",
+            "label": "Rechazar pedido",
+            "type": "reject",
+            "targetEdgeId": "edge_to_rejected",
+            "requireComment": true
+          }
+        ],
+        "contextToShow": [
+          "field_name",
+          "field_email",
+          "field_phone",
+          "selectedProduct",
+          "quantity",
+          "total"
+        ]
+      },
+      "metadata": {
+        "position": { "x": 400, "y": 1150 },
+        "color": "#FF9800"
+      }
+    },
+    {
+      "id": "node_create_order",
+      "type": "action",
+      "name": "Crear Orden",
+      "config": {
+        "actionType": "create_database_record",
+        "params": {
+          "table": "orders",
+          "data": {
+            "customerName": "{{context.field_name}}",
+            "email": "{{context.field_email}}",
+            "phone": "{{context.field_phone}}",
+            "product": "{{context.selectedProduct.name}}",
+            "quantity": "{{context.quantity}}",
+            "deliveryMethod": "{{context.deliveryMethod}}",
+            "address": {
+              "street": "{{context.field_street}}",
+              "floor": "{{context.field_floor}}",
+              "neighborhood": "{{context.field_neighborhood}}",
+              "postalCode": "{{context.field_postal_code}}",
+              "notes": "{{context.field_notes}}"
+            },
+            "subtotal": "{{context.subtotal}}",
+            "shippingCost": "{{context.shippingCost}}",
+            "total": "{{context.total}}",
+            "status": "pending"
+          }
+        },
+        "onSuccess": "edge_to_send_email",
+        "onError": "edge_to_error"
+      },
+      "metadata": {
+        "position": { "x": 100, "y": 1300 }
+      }
+    },
+    {
+      "id": "node_send_email",
+      "type": "action",
+      "name": "Enviar Email",
+      "config": {
+        "actionType": "send_email",
+        "params": {
+          "to": "{{context.field_email}}",
+          "subject": "¡Pedido confirmado! #{{context.orderId}}",
+          "template": "order_confirmation",
+          "data": {
+            "customerName": "{{context.field_name}}",
+            "orderNumber": "{{context.orderId}}",
+            "product": "{{context.selectedProduct.name}}",
+            "quantity": "{{context.quantity}}",
+            "total": "{{context.total}}"
+          }
+        },
+        "retryPolicy": {
+          "maxRetries": 3,
+          "backoff": "exponential"
+        },
+        "onSuccess": "edge_to_send_sms",
+        "onError": "edge_to_end_success"
+      },
+      "metadata": {
+        "position": { "x": 100, "y": 1450 }
+      }
+    },
+    {
+      "id": "node_send_sms",
+      "type": "action",
+      "name": "Enviar SMS",
+      "config": {
+        "actionType": "send_sms",
+        "params": {
+          "to": "{{context.field_phone}}",
+          "message": "¡Pedido confirmado! Tu orden #{{context.orderId}} llegará en 45-60 min."
+        },
+        "onSuccess": "edge_to_end_success",
+        "onError": "edge_to_end_success"
+      },
+      "metadata": {
+        "position": { "x": 100, "y": 1600 }
+      }
+    },
+    {
+      "id": "node_end_success",
+      "type": "end",
+      "name": "Pedido Confirmado",
+      "config": {
+        "status": "completed",
+        "message": "¡Gracias por tu pedido! 🎉\n\nNúmero de orden: {{context.orderId}}\nTotal: ${{context.total}}\n\nRecibirás un email de confirmación en breve.",
+        "finalActions": []
+      },
+      "metadata": {
+        "position": { "x": 100, "y": 1750 },
+        "color": "#4CAF50"
+      }
+    },
+    {
+      "id": "node_rejected",
+      "type": "end",
+      "name": "Pedido Rechazado",
+      "config": {
+        "status": "cancelled",
+        "message": "Lo sentimos, tu pedido no pudo ser procesado.\n\nMotivo: {{context.node_manual_review_human_comment}}",
+        "finalActions": [
+          {
+            "actionType": "send_email",
+            "params": {
+              "to": "{{context.field_email}}",
+              "subject": "Pedido rechazado",
+              "template": "order_rejected"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "position": { "x": 600, "y": 1300 },
+        "color": "#F44336"
+      }
+    },
+    {
+      "id": "node_error",
+      "type": "end",
+      "name": "Error",
+      "config": {
+        "status": "failed",
+        "message": "Ocurrió un error procesando tu pedido. Por favor intenta nuevamente o contacta con soporte.",
+        "finalActions": [
+          {
+            "actionType": "log",
+            "params": {
+              "level": "error",
+              "message": "Order creation failed for instance {{instanceId}}"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "position": { "x": 300, "y": 1300 },
+        "color": "#F44336"
+      }
+    },
+    {
+      "id": "node_track_order",
+      "type": "form",
+      "name": "Rastrear Pedido",
+      "config": {
+        "title": "Ingresa tu número de pedido",
+        "submitLabel": "Buscar",
+        "fields": [
+          {
+            "id": "field_order_number",
+            "label": "Número de pedido",
+            "type": "text",
+            "required": true,
+            "placeholder": "ORD-20250115-001",
+            "validation": {
+              "pattern": "^ORD-[0-9]{8}-[0-9]{3}$"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "position": { "x": 400, "y": 250 }
+      }
+    },
+    {
+      "id": "node_show_order_status",
+      "type": "action",
+      "name": "Mostrar Estado del Pedido",
+      "config": {
+        "actionType": "get_order_status",
+        "params": {
+          "orderNumber": "{{context.field_order_number}}"
+        },
+        "onSuccess": "edge_to_end_tracking",
+        "onError": "edge_to_order_not_found"
+      },
+      "metadata": {
+        "position": { "x": 400, "y": 400 }
+      }
+    },
+    {
+      "id": "node_end_tracking",
+      "type": "end",
+      "name": "Estado del Pedido",
+      "config": {
+        "status": "completed",
+        "message": "Estado de tu pedido #{{context.field_order_number}}:\n\n{{context.orderStatus}}\n\nEstimación de entrega: {{context.estimatedDelivery}}",
+        "finalActions": []
+      },
+      "metadata": {
+        "position": { "x": 400, "y": 550 },
+        "color": "#2196F3"
+      }
+    },
+    {
+      "id": "node_order_not_found",
+      "type": "end",
+      "name": "Pedido No Encontrado",
+      "config": {
+        "status": "failed",
+        "message": "No encontramos un pedido con el número {{context.field_order_number}}.\n\nVerifica que el número sea correcto.",
+        "finalActions": []
+      },
+      "metadata": {
+        "position": { "x": 600, "y": 400 },
+        "color": "#FF9800"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_to_select_pizza",
+      "sourceNodeId": "node_welcome",
+      "targetNodeId": "node_select_pizza",
+      "label": "Hacer pedido"
+    },
+    {
+      "id": "edge_to_track_order",
+      "sourceNodeId": "node_welcome",
+      "targetNodeId": "node_track_order",
+      "label": "Rastrear pedido"
+    },
+    {
+      "id": "edge_to_quantity",
+      "sourceNodeId": "node_select_pizza",
+      "targetNodeId": "node_quantity",
+      "label": "Pizza seleccionada"
+    },
+    {
+      "id": "edge_to_customer_form",
+      "sourceNodeId": "node_quantity",
+      "targetNodeId": "node_customer_form",
+      "label": "Cantidad ingresada"
+    },
+    {
+      "id": "edge_to_delivery_method",
+      "sourceNodeId": "node_customer_form",
+      "targetNodeId": "node_delivery_method",
+      "label": "Datos completos"
+    },
+    {
+      "id": "edge_to_address_form",
+      "sourceNodeId": "node_delivery_method",
+      "targetNodeId": "node_address_form",
+      "label": "Delivery seleccionado"
+    },
+    {
+      "id": "edge_to_calculate_total",
+      "sourceNodeId": "node_delivery_method",
+      "targetNodeId": "node_calculate_total",
+      "label": "Pickup seleccionado"
+    },
+    {
+      "id": "edge_from_address_to_calculate",
+      "sourceNodeId": "node_address_form",
+      "targetNodeId": "node_calculate_total",
+      "label": "Dirección confirmada"
+    },
+    {
+      "id": "edge_to_validate_amount",
+      "sourceNodeId": "node_calculate_total",
+      "targetNodeId": "node_validate_amount",
+      "label": "Total calculado"
+    },
+    {
+      "id": "edge_to_manual_review",
+      "sourceNodeId": "node_validate_amount",
+      "targetNodeId": "node_manual_review",
+      "label": "Monto alto",
+      "condition": {
+        "expression": "{{context.total}} > 10000"
+      }
+    },
+    {
+      "id": "edge_to_create_order",
+      "sourceNodeId": "node_validate_amount",
+      "targetNodeId": "node_create_order",
+      "label": "Monto normal"
+    },
+    {
+      "id": "edge_from_review_to_create",
+      "sourceNodeId": "node_manual_review",
+      "targetNodeId": "node_create_order",
+      "label": "Aprobado"
+    },
+    {
+      "id": "edge_to_rejected",
+      "sourceNodeId": "node_manual_review",
+      "targetNodeId": "node_rejected",
+      "label": "Rechazado"
+    },
+    {
+      "id": "edge_to_send_email",
+      "sourceNodeId": "node_create_order",
+      "targetNodeId": "node_send_email",
+      "label": "Orden creada"
+    },
+    {
+      "id": "edge_to_send_sms",
+      "sourceNodeId": "node_send_email",
+      "targetNodeId": "node_send_sms",
+      "label": "Email enviado"
+    },
+    {
+      "id": "edge_to_end_success",
+      "sourceNodeId": "node_send_sms",
+      "targetNodeId": "node_end_success",
+      "label": "Proceso completado"
+    },
+    {
+      "id": "edge_to_error",
+      "sourceNodeId": "node_calculate_total",
+      "targetNodeId": "node_error",
+      "label": "Error en cálculo"
+    },
+    {
+      "id": "edge_from_create_to_error",
+      "sourceNodeId": "node_create_order",
+      "targetNodeId": "node_error",
+      "label": "Error al crear orden"
+    },
+    {
+      "id": "edge_to_show_status",
+      "sourceNodeId": "node_track_order",
+      "targetNodeId": "node_show_order_status",
+      "label": "Número ingresado"
+    },
+    {
+      "id": "edge_to_end_tracking",
+      "sourceNodeId": "node_show_order_status",
+      "targetNodeId": "node_end_tracking",
+      "label": "Pedido encontrado"
+    },
+    {
+      "id": "edge_to_order_not_found",
+      "sourceNodeId": "node_show_order_status",
+      "targetNodeId": "node_order_not_found",
+      "label": "Pedido no encontrado"
+    }
+  ],
+  "metadata": {
+    "author": "FlowEngine Team",
+    "createdAt": "2025-01-15T10:00:00Z",
+    "updatedAt": "2025-01-15T10:00:00Z",
+    "tags": ["ecommerce", "pizza", "delivery", "example"],
+    "category": "ecommerce"
+  },
+  "config": {
+    "timeout": 3600,
+    "maxDepth": 50,
+    "locale": "es",
+    "allowCycles": false
+  }
+}
